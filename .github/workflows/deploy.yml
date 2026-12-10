@@ -2,31 +2,14 @@ name: Build and Deploy
 
 on:
   push:
-    branches:
-      - main
+    tags:
+      - 'v[0-9]+.[0-9]+.[0-9]+'
 
 permissions:
   contents: write
-  pull-requests: write
 
 jobs:
-  release-please:
-    runs-on: ubuntu-latest
-    outputs:
-      release_created: ${{ steps.release.outputs.release_created }}
-      tag_name: ${{ steps.release.outputs.tag_name }}
-
-    steps:
-      - name: release-please
-        id: release
-        uses: googleapis/release-please-action@v5
-        with:
-          token: ${{ secrets.PAT }}
-          release-type: node
-          target-branch: main
-
   build-and-deploy:
-    needs: release-please
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -61,9 +44,7 @@ jobs:
           force_orphan: true
 
   release-dist:
-    needs: release-please
     runs-on: ubuntu-latest
-    if: ${{ needs.release-please.outputs.release_created }}
     strategy:
       fail-fast: false
       matrix:
@@ -92,12 +73,10 @@ jobs:
         uses: softprops/action-gh-release@v3
         with:
           files: dist${{ matrix.font.suffix }}.zip
-          tag_name: ${{ needs.release-please.outputs.tag_name }}
+          tag_name: ${{ github.ref_name }}
 
   release-image:
-    needs: release-please
     runs-on: ubuntu-latest
-    if: ${{ needs.release-please.outputs.release_created }}
     steps:
       - uses: actions/checkout@v6
 
@@ -125,6 +104,6 @@ jobs:
           push: true
           tags: |
             ghcr.io/zephyruso/zashboard:latest
-            ghcr.io/zephyruso/zashboard:${{ needs.release-please.outputs.tag_name }}
+            ghcr.io/zephyruso/zashboard:${{ github.ref_name }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
