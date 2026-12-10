@@ -52,7 +52,7 @@ dev:
 To run zashboard via Docker, use the following command:
 
 ```
-docker run -d -p 80:80 ghcr.io/zephyruso/zashboard:latest
+docker run -d -p 80:80 ghcr.io/yeqingky/zashboard:latest
 ```
 
 ## Tips
