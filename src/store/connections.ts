@@ -2,6 +2,7 @@ import {
   activeConnections,
   closedConnections,
   getConnectionVisibleSearchValues,
+  isConnectionDomainHost,
 } from '@/assembly/connections'
 import { useStorage } from '@/composables/use-storage'
 import {
@@ -63,6 +64,7 @@ export const quickFilterRegex = useStorage<string>('config/quick-filter-regex', 
 export const quickFilterEnabled = useStorage<boolean>('config/quick-filter-enabled', false)
 export const connectionFilter = ref('')
 export const searchHiddenColumns = useStorage<boolean>('config/search-hidden-columns', false)
+export const onlyDomainHosts = useStorage<boolean>('config/only-domain-hosts', false)
 export const sourceIPFilter = ref<string[] | null>(null)
 
 const isDesc = computed(() => {
@@ -155,11 +157,15 @@ export const filteredActiveConnections = computed(() => filterConnections(active
 
 export const renderConnections = computed(() => {
   const filtered = filterConnections(connections.value)
+  const visible =
+    onlyDomainHosts.value && !isConnectionCard.value
+      ? filtered.filter(isConnectionDomainHost)
+      : filtered
 
   const sortType = isConnectionCard.value ? connectionSortType.value : SORT_TYPE.HOST
   const getSortKey = sortKeyFunctionMap[sortType]
   const desc = isConnectionCard.value && isDesc.value
-  const decorated: [string | number, string, Connection][] = filtered.map((conn) => [
+  const decorated: [string | number, string, Connection][] = visible.map((conn) => [
     getSortKey(conn),
     conn.id,
     conn,

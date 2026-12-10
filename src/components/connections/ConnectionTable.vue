@@ -95,6 +95,15 @@
                       class="h-4 w-4"
                     />
                   </button>
+                  <button
+                    v-if="header.column.id === CONNECTIONS_TABLE_ACCESSOR_KEY.Host"
+                    class="btn btn-xs btn-circle btn-ghost"
+                    :class="onlyDomainHosts && 'btn-active text-primary'"
+                    :aria-pressed="onlyDomainHosts"
+                    @click.stop="toggleOnlyDomainHosts"
+                  >
+                    <GlobeAltIcon class="h-4 w-4" />
+                  </button>
                 </div>
               </div>
               <div
@@ -247,6 +256,7 @@ import {
   connectionTabShow,
   isClosedConnection,
   isClosedOnlyView,
+  onlyDomainHosts,
   renderConnections,
   showClosedOnly,
 } from '@/store/connections'
@@ -263,6 +273,7 @@ import {
   ArrowRightCircleIcon,
   ArrowUpCircleIcon,
   CircleStackIcon,
+  GlobeAltIcon,
   MagnifyingGlassMinusIcon,
   MagnifyingGlassPlusIcon,
   MapPinIcon,
@@ -718,6 +729,10 @@ const handlerClickRow = (row: Row<Connection>) => {
   } else {
     handlerInfo(row.original)
   }
+}
+
+const toggleOnlyDomainHosts = () => {
+  onlyDomainHosts.value = !onlyDomainHosts.value
 }
 
 const handlePinColumn = (column: Column<Connection, unknown>) => {

@@ -128,6 +128,26 @@ const getDestinationType = (destination: string) => {
   }
 }
 
+export const isConnectionDomainHost = (connection: Connection) => {
+  let hostname = connectionAccessor().hostname(connection).trim()
+
+  if (hostname.startsWith('[')) {
+    const end = hostname.indexOf(']')
+
+    if (end !== -1) {
+      hostname = hostname.slice(1, end)
+    }
+  } else if (!ipaddr.IPv6.isIPv6(hostname)) {
+    const separator = hostname.lastIndexOf(':')
+
+    if (separator !== -1 && /^\d+$/.test(hostname.slice(separator + 1))) {
+      hostname = hostname.slice(0, separator)
+    }
+  }
+
+  return hostname !== '' && !ipaddr.IPv4.isIPv4(hostname) && !ipaddr.IPv6.isIPv6(hostname)
+}
+
 const getVisibleChains = (connection: Connection, options: ConnectionDisplayOptions) => {
   let chains = connectionAccessor().chains(connection)
 
